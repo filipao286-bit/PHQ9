@@ -1,0 +1,199 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PHQ-9 - Evaluación de Depresión</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #f5fcf8;
+      color: #003057;
+      max-width: 700px;
+      margin: auto;
+      padding: 20px;
+    }
+    h1 {
+      color: #009CA6;
+      text-align: center;
+    }
+    .pregunta {
+      margin: 20px 0;
+      padding: 10px;
+      background-color: #ffffff;
+      border-left: 4px solid #009CA6;
+      border-radius: 5px;
+    }
+    .opciones label {
+      display: block;
+      margin: 4px 0;
+    }
+    #resultado {
+      margin-top: 30px;
+      background-color: #d3f0f4;
+      padding: 15px;
+      border-radius: 5px;
+      border: 1px solid #009CA6;
+      font-weight: bold;
+    }
+    button {
+      background-color: #003057;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      font-size: 16px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+    button:hover {
+      background-color: #005b8f;
+    }
+  </style>
+<style>
+@media print {
+  input[type="radio"] {
+    display: none;
+  }
+  input[type="radio"]:checked + label::before {
+    content: "\2713 ";
+    color: #003057;
+    font-weight: bold;
+  }
+  .opciones label {
+    display: block;
+    position: relative;
+  }
+  .opciones label::before {
+    content: "";
+    display: inline-block;
+    width: 1.2em;
+  }
+}
+</style>
+</head>
+<body>
+  <h1>Cuestionario PHQ-9</h1>
+  <p><strong>Instrucciones:</strong> A continuación encontrará una serie de afirmaciones. Por favor, indique con qué frecuencia ha experimentado cada una de ellas durante las <strong>últimas dos semanas</strong>.</p>
+  <form id="phq9-form">
+    <label for="nombre"><strong>Nombre del paciente:</strong></label>
+    <input type="text" id="nombre" name="nombre" style="width:100%; padding:8px; margin:10px 0; font-size:16px;">
+
+    <label for="fecha"><strong>Fecha de evaluación:</strong></label>
+    <input type="date" id="fecha" name="fecha" value="2025-06-23" style="width:100%; padding:8px; margin:10px 0; font-size:16px;">
+
+    <div id="preguntas"></div>
+    <button type="button" onclick="calcularPHQ9()">Calcular resultado</button>
+    <button type="button" onclick="window.print()">Imprimir</button>
+  </form>
+  <div id="resultado"></div>
+
+  <script>
+    const preguntas = [
+      "Poco interés o placer en hacer cosas",
+      "Se ha sentido decaído, deprimido o sin esperanzas",
+      "Dificultad para dormir o dormir en exceso",
+      "Se ha sentido cansado o con poca energía",
+      "Falta de apetito o comer en exceso",
+      "Se ha sentido mal consigo mismo, que es un fracaso o que le ha fallado a su familia",
+      "Dificultad para concentrarse",
+      "Se ha movido o hablado tan lento que otros lo han notado (o ha estado inquieto/a)",
+      "Pensamientos de que estaría mejor muerto/a o de hacerse daño"
+    ];
+
+    const niveles = [
+      "Depresión mínima o nula",
+      "Depresión leve",
+      "Depresión moderada",
+      "Depresión moderadamente severa",
+      "Depresión severa"
+    ];
+
+    const preguntasDiv = document.getElementById("preguntas");
+
+    preguntas.forEach((texto, i) => {
+      const div = document.createElement("div");
+      div.className = "pregunta";
+      div.innerHTML = `<strong>${i + 1}.</strong> ${texto}<div class="opciones" style="padding-left:15px;">
+        <label><input type="radio" name="q${i}" value="0"> Ningún día</label>
+        <label><input type="radio" name="q${i}" value="1"> Varios días</label>
+        <label><input type="radio" name="q${i}" value="2"> Más de la mitad de los días</label>
+        <label><input type="radio" name="q${i}" value="3"> Casi todos los días</label>
+      </div>`;
+      preguntasDiv.appendChild(div);
+    });
+
+    function calcularPHQ9() {
+      let total = 0;
+      for (let i = 0; i < preguntas.length; i++) {
+        const respuesta = document.querySelector(`input[name=q${i}]:checked`);
+        if (!respuesta) {
+          alert(`Por favor responde la pregunta ${i + 1}`);
+          return;
+        }
+        total += parseInt(respuesta.value);
+      }
+
+      let nivel = "";
+      if (total <= 4) nivel = niveles[0];
+      else if (total <= 9) nivel = niveles[1];
+      else if (total <= 14) nivel = niveles[2];
+      else if (total <= 19) nivel = niveles[3];
+      else nivel = niveles[4];
+
+      document.getElementById("resultado").innerHTML = `Puntaje total: <strong>${total}</strong><br>Evaluación: <strong>${nivel}</strong>`;
+    }
+  </script>
+
+<script>
+  // Añadir clase 'seleccionado' al label de la opción marcada para impresión
+  function marcarSeleccionados() {
+    for (let i = 0; i < preguntas.length; i++) {
+      const opciones = document.querySelectorAll(`input[name=q${i}]`);
+      opciones.forEach(op => {
+        const label = op.closest('label');
+        if (label) label.classList.remove('seleccionado');
+        if (op.checked && label) label.classList.add('seleccionado');
+      });
+    }
+  }
+
+  function calcularPHQ9() {
+    let total = 0;
+    for (let i = 0; i < preguntas.length; i++) {
+      const respuesta = document.querySelector(`input[name=q${i}]:checked`);
+      if (!respuesta) {
+        alert(`Por favor responde la pregunta ${i + 1}`);
+        return;
+      }
+      total += parseInt(respuesta.value);
+    }
+
+    let nivel = "";
+    if (total <= 4) nivel = niveles[0];
+    else if (total <= 9) nivel = niveles[1];
+    else if (total <= 14) nivel = niveles[2];
+    else if (total <= 19) nivel = niveles[3];
+    else nivel = niveles[4];
+
+    document.getElementById("resultado").innerHTML = `Puntaje total: <strong>${total}</strong><br>Evaluación: <strong>${nivel}</strong>`;
+    marcarSeleccionados();  // Marcar seleccionados para impresión
+  }
+</script>
+<style>
+  @media print {
+    input[type="radio"] {
+      display: none;
+    }
+    label.seleccionado::before {
+      content: "\2713 ";
+      color: #003057;
+      font-weight: bold;
+      margin-right: 5px;
+    }
+  }
+</style>
+</body>
+
+</html>
